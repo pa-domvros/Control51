@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Worksheet — Things I Can Control</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#fff7ed;           /* warm peach */
+      --card:#ffffff;         /* white */
+      --ink:#1f2937;          /* slate-800 */
+      --muted:#6b7280;        /* slate-500 */
+      --yes:#22c55e;          /* green */
+      --no:#ef4444;           /* red */
+      --meh:#f59e0b;          /* amber */
+      --accent:#60a5fa;       /* blue */
+      --border:#e5e7eb;       /* gray-200 */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Baloo 2", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;background:var(--bg);color:var(--ink)}
+    header{text-align:center;padding:20px}
+    h1{margin:.2rem 0 0;font-weight:800}
+    p.lead{margin:.4rem auto 0;max-width:760px;color:var(--muted)}
+
+    .wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+    .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+    label{font-weight:800}
+    input[type=text]{padding:10px 12px;border-radius:12px;border:1px solid var(--border)}
+    .btn{padding:10px 14px;border-radius:12px;border:none;cursor:pointer;font-weight:800;font-family:inherit;transition:all .2s ease}
+    .btn.primary{background:var(--accent);color:#fff}
+    .btn.ghost{background:#f1f5f9}
+
+    .legend{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+    .tag{border:1px dashed var(--border);border-radius:999px;padding:6px 10px;background:#fff;display:inline-flex;align-items:center;gap:8px}
+    .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+    .card{border:1px solid var(--border);border-radius:18px;padding:12px;background:var(--card)}
+    /* soft pastel tint per card */
+    .card[data-t="0"]{background:#fffdf0}
+    .card[data-t="1"]{background:#f0fff9}
+    .card[data-t="2"]{background:#f0f7ff}
+    .card[data-t="3"]{background:#fff2f2}
+    .card[data-t="4"]{background:#f8f5ff}
+    .card h3{margin:0 0 6px 0;font-size:1.05rem}
+
+    .choices{display:flex;gap:8px;flex-wrap:wrap}
+    .choice{padding:8px 10px;border-radius:10px;border:1px solid var(--border);cursor:pointer;transition:background .2s ease,color .2s ease, transform .05s ease; background:#fff}
+    .choice:active{transform:translateY(1px)}
+    .choice[aria-pressed=true][data-val=yes]{background:var(--yes);color:#fff}
+    .choice[aria-pressed=true][data-val=no]{background:var(--no);color:#fff}
+    .choice[aria-pressed=true][data-val=meh]{background:var(--meh);color:#fff}
+
+    .more{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+    .link{background:none;border:none;color:#2563eb;text-decoration:underline;cursor:pointer;padding:0;font-family:inherit}
+    .hint{color:#64748b}
+
+    dialog{border:1px solid var(--border);border-radius:16px;padding:0;width:min(640px,94vw)}
+    dialog::backdrop{background:#0005}
+    .modal-h{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    .modal-b{padding:14px}
+    textarea{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--border);padding:10px;font-family:inherit}
+
+    #summary{display:none}
+    @media print{header,#controls,.grid,dialog,.site-footer{display:none!important}#summary{display:block}body{background:#fff}h2{margin-top:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}ul{margin-top:6px}}
+
+    /* Footer */
+    .site-footer{margin-top:24px;padding:16px 0;background:#fff;border-top:1px solid var(--border)}
+    .site-footer .wrap{max-width:980px;margin:0 auto;text-align:center;color:var(--muted);font-size:.95rem}
+    .site-footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">Things I Can Control — Worksheet</h1>
+    <p class="lead" id="subtitle">Choose for each item: ✔ = I can control it • ✖ = I want to control it • – = I don’t care (now). Then print your results.</p>
+  </header>
+
+  <main class="wrap">
+    <section id="controls" class="panel">
+      <div class="row">
+        <label for="student" id="label_name">Your name:</label>
+        <input id="student" type="text" placeholder="Write your full name">
+        <button id="printBtn" class="btn primary">🖨️ Print my results</button>
+        <button id="resetBtn" class="btn ghost">↺ Reset choices</button>
+        <button id="langBtn" class="btn ghost" title="Switch language">GB / GR</button>
+      </div>
+      <div class="legend">
+        <span class="tag"><span class="dot" style="background:var(--yes)"></span> <span id="legend_yes">✔ Can control</span></span>
+        <span class="tag"><span class="dot" style="background:var(--no)"></span> <span id="legend_no">✖ Want to control</span></span>
+        <span class="tag"><span class="dot" style="background:var(--meh)"></span> <span id="legend_meh">– Don’t care (now)</span></span>
+      </div>
+    </section>
+
+    <section>
+      <div id="grid" class="grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Print summary -->
+    <section id="summary">
+      <h2 id="print_title">My Results</h2>
+      <p><strong id="print_name">Name:</strong> <span id="sumName"></span> • <strong id="print_date">Date:</strong> <span id="sumDate"></span></p>
+      <div class="two">
+        <div>
+          <h3 id="print_yes_h">✔ Things I CAN control</h3>
+          <ul id="sumYes"></ul>
+        </div>
+        <div>
+          <h3 id="print_no_h">✖ Things I WANT to control (with advice)</h3>
+          <ul id="sumNo"></ul>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <h3 id="print_meh_h">– Things I don’t care about now (and why)</h3>
+        <ul id="sumMeh"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Advice / Why modal -->
+  <dialog id="modal" aria-modal="true">
+    <div class="modal-h">
+      <strong id="modalTitle">Item</strong>
+      <button id="closeModal" class="btn">✕</button>
+    </div>
+    <div class="modal-b">
+      <div id="modalAdvice" class="hint" style="margin-bottom:10px"></div>
+      <label id="whyLabel" for="whyBox" class="hint" style="display:none">Why don’t I care (now)?</label>
+      <textarea id="whyBox" placeholder="Write your reason…" style="display:none"></textarea>
+      <div style="display:flex; gap:8px; margin-top:10px; justify-content:flex-end">
+        <button id="saveWhy" class="btn primary" style="display:none">Save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="wrap">
+      <small>
+        ✨✍️Δημιουργία/Επιμέλεια: Παναγιώτης Δόμβρος, Εκπαιδευτικός Αγγλικής Γλώσσας - Θεατρολόγος✍️✨ <span id="footer-year"></span>
+      </small>
+    </div>
+  </footer>
+
+  <script>
+    // -------------------- Data (EN / GR) --------------------
+    const items_en = [
+      "If and when I get back up & try again.",
+      "Who I ask for help.",
+      "How I respond to challenges.",
+      "When I ask for help.",
+      "How I act in different situations.",
+      "Getting enough rest and/or sleep.",
+      "How much effort I put forth in all things.",
+      "Following through with my responsibilities.",
+      "The words I use & how I communicate.",
+      "When and how I say what I need.",
+      "Doing activities that mean something to me.",
+      "When and if I forgive others.",
+      "Respecting (or not) other people's boundaries.",
+      "How much exercise I do.",
+      "The goals I create for myself.",
+      "When I show empathy.",
+      "Owning up to my mistakes.",
+      "How I talk to and treat myself.",
+      "If I focus on the negatives or positives.",
+      "The kind of attitude I have.",
+      "How I deal with & relate to my feelings.",
+      "What I focus on in this very moment.",
+      "When and how often I smile.",
+      "Whether or not I help someone.",
+      "How I take care of myself.",
+      "Choosing to accept and/or let go.",
+      "Expressing what I hope for.",
+      "How I interpret and perceive things.",
+      "How truthful and honest I am.",
+      "Whether or not I keep my word.",
+      "When I talk about my thoughts & feelings.",
+      "Unplugging and going outside (or not).",
+      "How organized I am.",
+      "What I believe.",
+      "How I deal with mistakes & failure.",
+      "Working (or not) on my goals.",
+      "When I ignore behavior that annoys me",
+      "What coping tools I use & when I use them.",
+      "How I treat other people.",
+      "Treating myself & others with compassion.",
+      "How polite (or not) I am.",
+      "Who I make & keep friends with.",
+      "When I take slow, mindful breaths.",
+      "Learning more about what makes me curious.",
+      "Deciding what my boundaries are.",
+      "When I practice gratitude.",
+      "How I hold my body (like my posture)",
+      "When I listen to others (or not).",
+      "How I show others I care about them.",
+      "Whether or not I stop & smell the roses.",
+      "WHAT I NEED TO FOCUS ON RIGHT NOW"
+    ];
+
+    const items_gr = [
+      "Αν και πότε θα σηκωθώ και θα ξαναπροσπαθήσω.",
+      "Από ποιον/α ζητώ βοήθεια.",
+      "Πώς ανταποκρίνομαι στις δυσκολίες.",
+      "Πότε ζητώ βοήθεια.",
+      "Πώς συμπεριφέρομαι σε διαφορετικές καταστάσεις.",
+      "Αν ξεκουράζομαι/κοιμάμαι αρκετά.",
+      "Πόση προσπάθεια καταβάλλω σε όλα.",
+      "Αν τηρώ τις υποχρεώσεις μου.",
+      "Οι λέξεις που χρησιμοποιώ και ο τρόπος που επικοινωνώ.",
+      "Πότε και πώς εκφράζω αυτό που χρειάζομαι.",
+      "Αν κάνω δραστηριότητες που έχουν νόημα για μένα.",
+      "Πότε και αν συγχωρώ τους/τις άλλους/άλλες.",
+      "Αν σέβομαι τα όρια των άλλων.",
+      "Πόση άσκηση κάνω.",
+      "Τους στόχους που θέτω για τον εαυτό μου.",
+      "Πότε δείχνω ενσυναίσθηση.",
+      "Αν αναλαμβάνω ευθύνη για τα λάθη μου.",
+      "Πώς μιλάω και φέρομαι στον εαυτό μου.",
+      "Αν εστιάζω στα αρνητικά ή στα θετικά.",
+      "Τη στάση που κρατώ.",
+      "Πώς διαχειρίζομαι τα συναισθήματά μου.",
+      "Σε τι εστιάζω αυτή τη στιγμή.",
+      "Πότε και πόσο συχνά χαμογελώ.",
+      "Αν βοηθώ κάποιον/κάποια ή όχι.",
+      "Πώς φροντίζω τον εαυτό μου.",
+      "Αν επιλέγω να αποδεχθώ και/ή να αφήσω να περάσει.",
+      "Αν εκφράζω τις ελπίδες μου.",
+      "Πώς ερμηνεύω και αντιλαμβάνομαι τα πράγματα.",
+      "Πόσο ειλικρινής είμαι.",
+      "Αν κρατώ τον λόγο μου.",
+      "Πότε μιλάω για σκέψεις και συναισθήματα.",
+      "Αν κλείνω ηλεκτρονικές συσκευές και βγαίνω έξω.",
+      "Πόσο οργανωτικός/ή είμαι.",
+      "Τι πιστεύω.",
+      "Πώς αντιμετωπίζω λάθη και αποτυχίες.",
+      "Αν δουλεύω πάνω στους στόχους μου.",
+      "Πότε αγνοώ συμπεριφορές που με ενοχλούν.",
+      "Ποια εργαλεία αντιμετώπισης χρησιμοποιώ και πότε.",
+      "Πώς φέρομαι στους/στις άλλους/άλλες.",
+      "Αν δείχνω καλοσύνη σε εμένα και στους/στις άλλους/άλλες.",
+      "Πόσο ευγενικός/ή είμαι.",
+      "Με ποιους/ποιες κάνω και κρατώ φιλίες.",
+      "Πότε κάνω αργές, συνειδητές αναπνοές.",
+      "Αν μαθαίνω περισσότερα για ό,τι μου κεντρίζει την περιέργεια.",
+      "Πώς αποφασίζω τα όριά μου.",
+      "Πότε εξασκώ την ευγνωμοσύνη.",
+      "Πώς στέκομαι (στάση σώματος).",
+      "Πότε ακούω τους άλλους (ή όχι).",
+      "Πώς δείχνω στους/στις άλλους/άλλες ότι τους/τις νοιάζομαι.",
+      "Αν σταματώ για να απολαύσω τις μικρές χαρές.",
+      "ΣΕ ΤΙ ΠΡΕΠΕΙ ΝΑ ΕΣΤΙΑΣΩ ΤΩΡΑ"
+    ];
+
+    // Advice map by index (sparse allowed)
+    const advice_en = {
+      5: "Choose a bedtime and stick to it. No phone 30 minutes before sleep.",
+      13: "Do 10 minutes today: a walk, stretching or simple bodyweight moves.",
+      17: "Speak to yourself like a friend. Try: ‘I can improve step by step.’",
+      18: "Write 1 problem and 1 solution idea. Balance both.",
+      32: "Clean one small space (desk or bag) for 5 minutes.",
+      30: "Use: ‘I feel… when… because… I need…’.",
+      44: "Write 3 things you are thankful for today.",
+      45: "Feet flat, shoulders relaxed, long exhale. Reset often.",
+      21: "Close extra tabs. Do one small task for 2 minutes.",
+      2: "Pause. Name the challenge. Choose one small next action.",
+      7: "Write 3 tasks. Start with the easiest and finish it.",
+      34: "What happened? What did I learn? What will I try next?",
+      43: "Decide one ‘I will’ and one ‘I won’t’. Share it politely.",
+      31: "Go outside for 10 minutes without your phone (if safe).",
+      41: "Breathe in 4s, out 6s. Repeat 6 times."
+    };
+
+    const advice_gr = {
+      5: "Διάλεξε ώρα ύπνου και κράτησέ την. Όχι κινητό 30’ πριν τον ύπνο.",
+      13: "Κάνε 10’ σήμερα: περπάτημα, διατάσεις ή απλές ασκήσεις σώματος.",
+      17: "Μίλα στον εαυτό σου σαν φίλη/φίλος. ‘Βελτιώνομαι βήμα‑βήμα’.",
+      18: "Γράψε 1 πρόβλημα και 1 ιδέα λύσης. Κράτα ισορροπία.",
+      32: "Τακτοποίησε έναν μικρό χώρο (θρανίο/τσάντα) για 5’.",
+      30: "Χρησιμοποίησε: ‘Νιώθω… όταν… γιατί… χρειάζομαι…’.",
+      44: "Γράψε 3 πράγματα για τα οποία είσαι ευγνώμων σήμερα.",
+      45: "Πέλματα κάτω, ώμοι χαλαροί, μακρά εκπνοή. Συχνή επαναφορά.",
+      21: "Κλείσε τα επιπλέον tabs. Κάνε ένα μικρό βήμα για 2’.",
+      2: "Παύση. Ονόμασε τη δυσκολία. Διάλεξε ένα μικρό επόμενο βήμα.",
+      7: "Γράψε 3 δουλειές. Ξεκίνα από την πιο εύκολη και ολοκλήρωσέ την.",
+      34: "Τι έγινε; Τι έμαθα; Τι θα δοκιμάσω μετά;",
+      43: "Ένα ‘Θα…’ και ένα ‘Δεν θα…’. Πες το ευγενικά.",
+      31: "Βγες 10’ έξω χωρίς κινητό (αν είναι ασφαλές).",
+      41: "Εισπνοή 4”, εκπνοή 6”. Επανάλαβε 6 φορές."
+    };
+
+    const I18N = {
+      en:{
+        title:"Things I Can Control — Worksheet",
+        subtitle:"Choose for each item: ✔ = I can control it • ✖ = I want to control it • – = I don’t care (now). Then print your results.",
+        label_name:"Your name:",
+        btn_print:"🖨️ Print my results",
+        btn_reset:"↺ Reset choices",
+        legend_yes:"✔ Can control",
+        legend_no:"✖ Want to control",
+        legend_meh:"– Don’t care (now)",
+        choice_yes:"Can control",
+        choice_no:"Want to control",
+        choice_meh:"Don’t care (now)",
+        modal_why:"Why don’t I care (now)?",
+        modal_save:"Save",
+        print_title:"My Results",
+        print_name:"Name:",
+        print_date:"Date:",
+        print_yes_h:"✔ Things I CAN control",
+        print_no_h:"✖ Things I WANT to control (with advice)",
+        print_meh_h:"– Things I don’t care about now (and why)",
+      },
+      gr:{
+        title:"Πράγματα που Μπορώ να Ελέγχω — Φύλλο Εργασίας",
+        subtitle:"Διάλεξε για κάθε στοιχείο: ✔ = το ελέγχω • ✖ = θέλω να το ελέγχω • – = δεν με απασχολεί (τώρα). Μετά εκτύπωσε τα αποτελέσματα.",
+        label_name:"Όνομά σου:",
+        btn_print:"🖨️ Εκτύπωση αποτελεσμάτων",
+        btn_reset:"↺ Επαναφορά επιλογών",
+        legend_yes:"✔ Το ελέγχω",
+        legend_no:"✖ Θέλω να το ελέγχω",
+        legend_meh:"– Δεν με απασχολεί (τώρα)",
+        choice_yes:"Το ελέγχω",
+        choice_no:"Θέλω να το ελέγχω",
+        choice_meh:"Δεν με απασχολεί (τώρα)",
+        modal_why:"Γιατί δεν με απασχολεί (τώρα);",
+        modal_save:"Αποθήκευση",
+        print_title:"Τα Αποτελέσματά μου",
+        print_name:"Όνομα:",
+        print_date:"Ημερομηνία:",
+        print_yes_h:"✔ Πράγματα που ΜΠΟΡΩ να ελέγχω",
+        print_no_h:"✖ Πράγματα που ΘΕΛΩ να ελέγχω (με συμβουλές)",
+        print_meh_h:"– Πράγματα που δεν με απασχολούν τώρα (και γιατί)",
+      }
+    };
+
+    // -------------------- State & helpers --------------------
+    const langKey = 'efl:lang';
+    let lang = localStorage.getItem(langKey) || 'en';
+    function setLang(newLang){ lang = newLang; localStorage.setItem(langKey, lang); applyI18n(); render(); }
+
+    function key(i){ return `efl:item:${i}` }              // stores {choice, why}
+    function read(i){ try{return JSON.parse(localStorage.getItem(key(i)))}catch{return null} }
+    function write(i, obj){ localStorage.setItem(key(i), JSON.stringify(obj)) }
+    function clearAll(){ for(let i=0;i<items_en.length;i++) localStorage.removeItem(key(i)); }
+
+    // -------------------- Rendering --------------------
+    const grid = document.getElementById('grid');
+    function makeCard(i){
+      const title = (lang==='en'? items_en[i] : items_gr[i]);
+      const st = read(i) || {choice:null, why:''};
+      const el = document.createElement('article');
+      el.className = 'card'; el.dataset.t = String(i % 5);
+      el.innerHTML = `
+        <h3>${title}</h3>
+        <div class="choices" role="group">
+          <button class="choice" data-val="yes" aria-pressed="${st.choice==='yes'}">✔ ${I18N[lang].choice_yes}</button>
+          <button class="choice" data-val="no" aria-pressed="${st.choice==='no'}">✖ ${I18N[lang].choice_no}</button>
+          <button class="choice" data-val="meh" aria-pressed="${st.choice==='meh'}">– ${I18N[lang].choice_meh}</button>
+        </div>
+        <div class="more"></div>`;
+
+      const more = el.querySelector('.more');
+      function renderMore(){
+        more.innerHTML='';
+        const data = read(i) || {};
+        if(data.choice==='no'){
+          const b = document.createElement('button'); b.className='link'; b.textContent = (lang==='en'? 'Advice':'Συμβουλή'); b.addEventListener('click',()=> openAdvice(i)); more.appendChild(b);
+        } else if(data.choice==='meh'){
+          if(data.why){ const span = document.createElement('span'); span.className='hint'; span.textContent = (lang==='en'? '— Why: ':'— Γιατί: ') + data.why; more.appendChild(span); }
+          const b = document.createElement('button'); b.className='link'; b.textContent=(lang==='en'? 'Why?':'Γιατί;'); b.addEventListener('click',()=> openWhy(i)); more.appendChild(b);
+        }
+      }
+
+      el.querySelectorAll('.choice').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          el.querySelectorAll('.choice').forEach(b=> b.setAttribute('aria-pressed','false'));
+          btn.setAttribute('aria-pressed','true');
+          const choice = btn.dataset.val; const cur = read(i) || {}; if(choice!=='meh') cur.why=''; write(i,{...cur, choice});
+          renderMore();
+        });
+      });
+
+      renderMore();
+      return el;
+    }
+
+    function render(){
+      grid.innerHTML='';
+      for(let i=0;i<items_en.length;i++) grid.appendChild(makeCard(i));
+    }
+
+    // -------------------- Modal actions --------------------
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalAdvice = document.getElementById('modalAdvice');
+    const whyBox = document.getElementById('whyBox');
+    const saveWhy = document.getElementById('saveWhy');
+    const closeModal = document.getElementById('closeModal');
+    let currentIndex = null;
+
+    function openAdvice(i){
+      currentIndex = i; modalTitle.textContent = (lang==='en'? items_en[i] : items_gr[i]);
+      const tips = (lang==='en'? advice_en : advice_gr);
+      modalAdvice.style.display='block';
+      modalAdvice.textContent = tips[i] || (lang==='en'? 'Tip: Make one small step you can do today.' : 'Συμβουλή: Κάνε ένα μικρό βήμα σήμερα.');
+      document.getElementById('whyLabel').style.display='none';
+      whyBox.style.display='none';
+      saveWhy.style.display='none';
+      modal.showModal();
+    }
+
+    function openWhy(i){
+      currentIndex = i; modalTitle.textContent = (lang==='en'? items_en[i] : items_gr[i]);
+      modalAdvice.style.display='none';
+      document.getElementById('whyLabel').textContent = I18N[lang].modal_why;
+      document.getElementById('whyLabel').style.display='inline';
+      whyBox.placeholder = (lang==='en'? 'Write your reason…' : 'Γράψε τον λόγο σου…');
+      const st = read(i) || {}; whyBox.value = st.why || '';
+      whyBox.style.display='block';
+      saveWhy.textContent = I18N[lang].modal_save; saveWhy.style.display='inline-block';
+      modal.showModal();
+      whyBox.focus();
+    }
+
+    closeModal.addEventListener('click',()=> modal.close());
+    saveWhy.addEventListener('click',()=>{ if(currentIndex==null) return; const st = read(currentIndex)||{}; st.why = whyBox.value.trim(); write(currentIndex, st); modal.close(); render(); });
+
+    // -------------------- Print & Reset --------------------
+    const printBtn = document.getElementById('printBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    printBtn.addEventListener('click',()=>{
+      const name = document.getElementById('student').value.trim();
+      if(!name){ alert(lang==='en'? 'Please enter your name before printing.' : 'Παρακαλώ γράψε το όνομά σου πριν την εκτύπωση.'); return; }
+      document.getElementById('sumName').textContent = name;
+      document.getElementById('sumDate').textContent = new Date().toLocaleDateString(lang==='gr' ? 'el-GR' : undefined);
+      const yes=[], no=[], meh=[];
+      for(let i=0;i<items_en.length;i++){
+        const st = read(i)||{}; const txt = (lang==='en'? items_en[i] : items_gr[i]);
+        if(st.choice==='yes') yes.push(txt);
+        else if(st.choice==='no') no.push(txt);
+        else if(st.choice==='meh') meh.push({txt, why: st.why});
+      }
+      const fill = (id, arr)=>{ const el=document.getElementById(id); el.innerHTML=''; arr.forEach(x=>{ const li=document.createElement('li'); li.textContent = (typeof x==='string')? x : x.txt + (x.why? (lang==='en'? ` — Why: ${x.why}` : ` — Γιατί: ${x.why}`) : ''); el.appendChild(li); }); };
+      document.getElementById('print_title').textContent = I18N[lang].print_title;
+      document.getElementById('print_name').textContent = I18N[lang].print_name;
+      document.getElementById('print_date').textContent = I18N[lang].print_date;
+      document.getElementById('print_yes_h').textContent = I18N[lang].print_yes_h;
+      document.getElementById('print_no_h').textContent = I18N[lang].print_no_h;
+      document.getElementById('print_meh_h').textContent = I18N[lang].print_meh_h;
+      fill('sumYes', yes); fill('sumNo', no); fill('sumMeh', meh);
+      window.print();
+    });
+
+    resetBtn.addEventListener('click',()=>{ if(confirm(lang==='en'? 'Clear all choices?' : 'Να διαγραφούν όλες οι επιλογές;')){ clearAll(); render(); }});
+
+    // -------------------- Language & Footer --------------------
+    function applyI18n(){
+      document.getElementById('title').textContent = I18N[lang].title;
+      document.getElementById('subtitle').textContent = I18N[lang].subtitle;
+      document.getElementById('label_name').textContent = I18N[lang].label_name;
+      document.getElementById('student').placeholder = (lang==='en'? 'Write your full name' : 'Γράψε το πλήρες όνομά σου');
+      document.getElementById('printBtn').textContent = I18N[lang].btn_print;
+      document.getElementById('resetBtn').textContent = I18N[lang].btn_reset;
+      document.getElementById('legend_yes').textContent = I18N[lang].legend_yes;
+      document.getElementById('legend_no').textContent = I18N[lang].legend_no;
+      document.getElementById('legend_meh').textContent = I18N[lang].legend_meh;
+      document.getElementById('langBtn').textContent = (lang==='en'? 'GB / GR' : 'GR / GB');
+    }
+
+    document.getElementById('langBtn').addEventListener('click',()=> setLang(lang==='en'? 'gr' : 'en'));
+
+    // footer year
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    // Init
+    applyI18n();
+    render();
+  </script>
+</body>
+</html>
